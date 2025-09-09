@@ -1,0 +1,156 @@
+@model IEnumerable<dynamic>
+@{
+    Layout = null;
+    //Db.Entities db = new Db.Entities();
+}
+@*<table style="width:100%;">*@
+
+@{
+    int k = 0;
+    int j = 0;
+}
+@if (Model != null)
+{
+    foreach (var lead in Model)
+    {
+
+        //var lead_type = db.sources.Find(lead.source_id);
+        k = k + 1;
+        //var lead_status = "Under Construction";
+        //if (lead.lead_status == 2)
+        //{
+        //    lead_status = "Completed";
+        //}
+        var inquiry_status = "";
+
+        var lead_date = Universal_CRM.Infrastructure.MyHelper.getDateAsString(lead.lead_date);
+        var next_follow_dt = Universal_CRM.Infrastructure.MyHelper.getDateAsStringOrBlank(lead.next_follow_dt);
+
+        foreach (var status in ViewBag.inquiry_status_list)
+        {
+            if (status.inquiry_status_id == lead.inquiry_status)
+            {
+                inquiry_status = status.inquiry_status_name;
+            }
+        }
+        var budget_to = "";
+        foreach (KeyValuePair<int, string> item in ViewBag.budget_to_list)
+        {
+            if (lead.budget_to == item.Key)
+            {
+                budget_to = item.Value;
+            }
+        }
+        var customer_whatsapp = lead.customer_whatsapp;
+        if (lead.customer_whatsapp != null && lead.customer_whatsapp.ToString().Length == 10)
+        {
+            customer_whatsapp = "91" + customer_whatsapp;
+        }
+
+        var project_name = "";
+        if (lead.projects != null && lead.projects != "")
+        {
+            project_name = lead.projects;
+        }
+        else
+        {
+            project_name = lead.project_name;
+        }
+
+    <tr id="trr"> 
+        <td>
+            <input type="checkbox" name="id_@j" id="id_@j" value="@lead.lead_id" /> &nbsp;
+            @if (lead.lead_status != 2)
+            {
+                if (Universal_CRM.Infrastructure.MyHelper.checkPermission("Lead", "Leads", "Main", new string[] { Universal_CRM.Infrastructure.PermissionType.is_edit }))
+                {
+                    <a title="Edit" href='leads?lead_id=@lead.lead_id'><i class="nav-icon fas fa-edit"></i></a>
+                }
+            } &nbsp; &nbsp;
+
+            @if (lead.lead_status != 2)
+            {
+                if (Universal_CRM.Infrastructure.MyHelper.checkPermission("Lead", "Leads", "Main", new string[] { Universal_CRM.Infrastructure.PermissionType.is_delete }))
+                {
+                    <a title="Delete" href='#' onclick='return Delete(@lead.lead_id)'><i class="nav-icon fas fa-trash"></i></a>
+                }
+            }
+            &nbsp; &nbsp;
+
+            @if (Universal_CRM.Infrastructure.MyHelper.checkPermission("Lead Followup", "Leads", "Main", new string[] { Universal_CRM.Infrastructure.PermissionType.is_view }))
+            {
+                <a title="Follow-up" data-id="@lead.lead_id" data-followup_type="1" data-toggle="modal" data-target="#modal-followup" href=''>Customer Name: @lead.customer_name<i class="nav-icon fas fa-comments"></i></a>
+            }
+            &nbsp; &nbsp;
+
+            @if (lead.next_follow_dt == null)
+            {
+                <a title="" data-id="@lead.lead_id" data-toggle="modal" data-target="#modal-visit-plan" href=''><i class="nav-icon fas fa-comment-alt-smile"></i></a>
+            }
+            &nbsp; &nbsp;
+
+            @if (lead.lead_status != 2)
+            {
+                if (Universal_CRM.Infrastructure.MyHelper.checkPermission("Site Visit", "SiteVisit", "Main", new string[] { Universal_CRM.Infrastructure.PermissionType.is_add }))
+                {
+                    <a target="_blank" title="Add Visit" href='/SiteVisit/SiteVisit?lead_id=@lead.lead_id'><i class="nav-icon fas fa-plus"></i></a>}
+            }
+
+            @*<button type="button" class="btn btn-default" data-id="@lead.lead_id" data-toggle="modal" data-target="#modal-followup">
+                Follow-up
+            </button>*@
+
+        </td>
+        <td>@lead.lead_id</td>
+
+        <td data-sort='@Universal_CRM.Infrastructure.MyHelper.getDateAsYMDString(lead.lead_date)'>@lead_date</td>
+        <td>@lead.lead_time</td>
+        <td>@lead.source_name</td>
+        @*<td>@lead.full_name</td>
+        <td>@lead.phone1</td>*@
+        @*<td>@lead.lead_created_by_name</td>*@
+        <td>@lead.customer_created_by</td>
+        <td>@lead.full_name</td>
+        <td>@lead.created_by_phone</td>
+        <td>@lead.customer_name</td>
+
+        @if (Universal_CRM.Infrastructure.MyHelper.checkVisiblity("Lead_Show_Phone", "Lead Settings"))
+        {
+            <td>@lead.customer_phone</td>
+            <td><a href="https://api.whatsapp.com/send/?phone=@customer_whatsapp&text&app_absent=0" target="_blank"><i class="nav-icon fas fa-whatsapp"></i>@customer_whatsapp</a></td>
+        }
+        @*else if (Universal_CRM.Infrastructure.MyHelper.its_me(lead.created_by))
+        {
+            <td>@lead.customer_phone</td>
+            <td><a href="https://api.whatsapp.com/send/?phone=@customer_whatsapp&text&app_absent=0" target="_blank"><i class="nav-icon fas fa-whatsapp"></i>@customer_whatsapp</a></td>
+        }*@
+        @*else
+        {
+            <td></td>
+            <td></td>
+        }*@
+
+        @*krishna 3/1/2022*@
+        <td>@lead.customer_email_id</td>
+        <td>@lead.customer_address</td>
+        <td>@project_name</td>
+        <td>@lead.flat_type_name</td>
+        <td>@lead.lead_description</td>
+        @*<td>@budget_from lacs</td>*@
+        <td>@budget_to</td>
+        <td>@lead.inquiry_status_name</td>
+        <td data-sort='@Universal_CRM.Infrastructure.MyHelper.getDateAsYMDStringOrBlank(lead.next_follow_dt)'>@next_follow_dt</td>
+        <td>@lead.remark</td>
+        <td>@lead.ref1_name</td>
+        <td>@lead.ref1_phone</td>
+        <td>@lead.ref2_name</td>
+        <td>@lead.ref2_phone</td>
+        @*<td>@lead_status</td>*@
+        @*<td>@lead.created_by</td>*@
+        @*<td>@lead.created_date</td>*@
+
+    </tr>
+        j = j + 1;
+    }
+}
+@*</table>*@
